@@ -1,0 +1,209 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.PropertiesView"
+             x:DataType="vm:PropertiesViewModel">
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+        <!-- Header -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="h1" Text="Properties &amp; Units" />
+                <TextBlock Classes="muted" Text="Buildings, unit inventory, and rent potential." TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Classes="primary"
+                    VerticalAlignment="Center"
+                    Content="+ Add"
+                    Command="{Binding ToggleAddPropertyCommand}" />
+        </Grid>
+
+        <!-- Responsive Add Property Form -->
+        <Border Grid.Row="1" Classes="card" IsVisible="{Binding IsAddingProperty}">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="New Property" />
+                <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
+                    <TextBox MinWidth="200" PlaceholderText="Property Name" Text="{Binding NewPropertyName}" />
+                    <TextBox MinWidth="200" PlaceholderText="Street Address" Text="{Binding NewPropertyAddress}" />
+                    <TextBox MinWidth="170" PlaceholderText="City, State ZIP" Text="{Binding NewPropertyCityZip}" />
+                    <ComboBox MinWidth="150" ItemsSource="{Binding PropertyTypes}" SelectedItem="{Binding NewPropertyType}" />
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Classes="secondary" Content="Cancel" Command="{Binding ToggleAddPropertyCommand}" />
+                    <Button Classes="primary" Content="Save Property" Command="{Binding SaveNewPropertyCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Responsive Master-Detail -->
+        <Grid Grid.Row="2">
+            <!-- Wide Layout: 2-Column -->
+            <Grid ColumnDefinitions="320,*" ColumnSpacing="16" IsVisible="{Binding IsWideLayout}">
+                <Border Grid.Column="0" Classes="card" Padding="12">
+                    <DockPanel LastChildFill="True">
+                        <TextBox DockPanel.Dock="Top" Margin="0,0,0,10" PlaceholderText="Search properties..." Text="{Binding SearchQuery}" />
+                        <ListBox ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty}" Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PropertyListItem">
+                                    <Border Padding="8" CornerRadius="10">
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Classes="h3" Text="{Binding Model.Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Text="{Binding TypeLabel}" />
+                                            </Grid>
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Model.Address}" TextTrimming="CharacterEllipsis" />
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                                <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding OccupancySummary}" />
+                                                <TextBlock Grid.Column="1" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Text="{Binding PotentialFormatted}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card" IsVisible="{Binding SelectedProperty, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <ScrollViewer>
+                        <StackPanel Spacing="16">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="h2" Text="{Binding SelectedProperty.Model.Name}" />
+                                    <TextBlock Classes="muted" Text="{Binding SelectedProperty.Model.Address}" />
+                                    <TextBlock Classes="muted" FontSize="12" Text="{Binding SelectedProperty.Model.CityStateZip}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Top" Content="+ Add Unit" Command="{Binding ToggleAddUnitCommand}" />
+                            </Grid>
+
+                            <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding SelectedProperty.Model.Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding SelectedProperty.Model.Notes}" />
+
+                            <Border Classes="card-subtle" IsVisible="{Binding IsAddingUnit}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Classes="h3" Text="Add Unit" />
+                                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                                        <TextBox MinWidth="110" PlaceholderText="Unit #" Text="{Binding NewUnitNumber}" />
+                                        <TextBox MinWidth="120" PlaceholderText="Monthly Rent" Text="{Binding NewUnitRent}" />
+                                        <TextBox MinWidth="100" PlaceholderText="Bedrooms" Text="{Binding NewUnitBedrooms}" />
+                                        <TextBox MinWidth="100" PlaceholderText="Sq Ft" Text="{Binding NewUnitSqFt}" />
+                                    </WrapPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                        <Button Classes="secondary" Content="Cancel" Command="{Binding ToggleAddUnitCommand}" />
+                                        <Button Classes="primary" Content="Save Unit" Command="{Binding SaveNewUnitCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Classes="h3" Text="Units" />
+                            <ItemsControl ItemsSource="{Binding SelectedPropertyUnits}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:UnitListItem">
+                                        <Border Classes="card-subtle" Margin="0,4">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+                                                <StackPanel Spacing="2">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock Classes="h3" Text="{Binding Model.UnitNumber, StringFormat='Unit {0}'}" />
+                                                        <TextBlock Classes="muted" FontSize="12" VerticalAlignment="Center" Text="{Binding TenantName}" />
+                                                    </StackPanel>
+                                                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Specs}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding RentFormatted}" />
+                                                <controls:StatusBadge Grid.Column="2" Text="{Binding Model.Status}" Tone="{Binding StatusTone}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- Mobile Layout: Stacked List OR Detail -->
+            <Grid IsVisible="{Binding !IsWideLayout}">
+                <!-- Mobile List Pane -->
+                <DockPanel LastChildFill="True" IsVisible="{Binding ShowListPane}">
+                    <TextBox DockPanel.Dock="Top" Margin="0,0,0,10" PlaceholderText="Search properties..." Text="{Binding SearchQuery}" />
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Properties}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PropertyListItem">
+                                    <Border Classes="card"
+                                            Margin="0,0,0,10"
+                                            Cursor="Hand"
+                                            Tapped="OnMobilePropertyTapped">
+                                        <StackPanel Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <TextBlock Classes="h3" Text="{Binding Model.Name}" TextWrapping="Wrap" />
+                                                <controls:StatusBadge Grid.Column="1" Text="{Binding TypeLabel}" Tone="Info" />
+                                            </Grid>
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Model.Address}" TextWrapping="Wrap" />
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                                <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding OccupancySummary}" />
+                                                <TextBlock Grid.Column="1" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Text="{Binding PotentialFormatted}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- Mobile Detail Pane -->
+                <ScrollViewer IsVisible="{Binding ShowDetailPane}">
+                    <StackPanel Spacing="12">
+                        <Button Classes="secondary" HorizontalAlignment="Left" Content="← Back to Properties" Command="{Binding BackToListCommand}" />
+                        <Border Classes="card" IsVisible="{Binding SelectedProperty, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <StackPanel Spacing="14">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="h2" Text="{Binding SelectedProperty.Model.Name}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="muted" Text="{Binding SelectedProperty.Model.Address}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="muted" FontSize="12" Text="{Binding SelectedProperty.Model.CityStateZip}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Top" Content="+ Unit" Command="{Binding ToggleAddUnitCommand}" />
+                                </Grid>
+
+                                <Border Classes="card-subtle" IsVisible="{Binding IsAddingUnit}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Classes="h3" Text="Add Unit" />
+                                        <TextBox PlaceholderText="Unit #" Text="{Binding NewUnitNumber}" />
+                                        <TextBox PlaceholderText="Monthly Rent" Text="{Binding NewUnitRent}" />
+                                        <TextBox PlaceholderText="Bedrooms" Text="{Binding NewUnitBedrooms}" />
+                                        <TextBox PlaceholderText="Sq Ft" Text="{Binding NewUnitSqFt}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <Button Classes="secondary" Content="Cancel" Command="{Binding ToggleAddUnitCommand}" />
+                                            <Button Classes="primary" Content="Save Unit" Command="{Binding SaveNewUnitCommand}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Classes="h3" Text="Units" />
+                                <ItemsControl ItemsSource="{Binding SelectedPropertyUnits}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:UnitListItem">
+                                            <Border Classes="card-subtle" Margin="0,4">
+                                                <StackPanel Spacing="6">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Classes="h3" Text="{Binding Model.UnitNumber, StringFormat='Unit {0}'}" />
+                                                        <controls:StatusBadge Grid.Column="1" Text="{Binding Model.Status}" Tone="{Binding StatusTone}" />
+                                                    </Grid>
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Classes="muted" FontSize="12" Text="{Binding TenantName}" />
+                                                        <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding RentFormatted}" />
+                                                    </Grid>
+                                                    <TextBlock Classes="muted" FontSize="11" Text="{Binding Specs}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

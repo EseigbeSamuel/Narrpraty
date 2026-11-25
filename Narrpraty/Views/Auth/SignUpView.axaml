@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels.Auth"
+             x:Class="Narrpraty.Views.Auth.SignUpView"
+             x:DataType="vm:SignUpViewModel"
+             Background="{DynamicResource AppBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Hidden" Padding="20">
+        <Grid MinHeight="600">
+            <Border Classes="auth-container">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="h1" Text="Create Account" />
+                        <TextBlock Classes="muted" Text="Set up your Narrpraty property workspace." TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Border Classes="card-subtle"
+                            Background="{DynamicResource DangerSubtleBrush}"
+                            IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Foreground="{DynamicResource DangerBrush}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding ErrorMessage}" />
+                    </Border>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="FULL NAME" />
+                        <TextBox PlaceholderText="Alex Morgan" Text="{Binding FullName}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="EMAIL ADDRESS" />
+                        <TextBox PlaceholderText="alex@company.com" Text="{Binding Email}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="PORTFOLIO / COMPANY NAME" />
+                        <TextBox PlaceholderText="Oakwood Holdings" Text="{Binding PortfolioName}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="PASSWORD" />
+                        <TextBox PasswordChar="•" PlaceholderText="Create a password" Text="{Binding Password}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="CONFIRM PASSWORD" />
+                        <TextBox PasswordChar="•" PlaceholderText="Confirm password" Text="{Binding ConfirmPassword}" />
+                    </StackPanel>
+
+                    <Button Classes="primary"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="14,12"
+                            Content="Continue"
+                            Command="{Binding CreateAccountCommand}" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
+                        <TextBlock Classes="muted" FontSize="13" Text="Already have an account?" VerticalAlignment="Center" />
+                        <Button Background="Transparent"
+                                BorderThickness="0"
+                                Padding="2"
+                                Cursor="Hand"
+                                Command="{Binding GoToLoginCommand}">
+                            <TextBlock FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       Text="Sign In" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

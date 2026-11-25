@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.NotificationsView"
+             x:DataType="vm:NotificationsViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="h1" Text="Notifications" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" Text="Rent alerts, maintenance updates, and lease reminders." TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Classes="secondary"
+                        VerticalAlignment="Center"
+                        Content="Mark All Read"
+                        Command="{Binding MarkAllReadCommand}" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding Notifications}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NotificationItem">
+                        <Border Classes="card" Margin="0,5">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Classes="icon-square" VerticalAlignment="Top">
+                                    <PathIcon Width="18" Height="18"
+                                              Foreground="{DynamicResource AccentBrush}"
+                                              Data="M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19Z" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Message}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                        <controls:StatusBadge Text="{Binding Category}" Tone="{Binding Tone}" />
+                                        <TextBlock Classes="muted" FontSize="11" VerticalAlignment="Center" Text="{Binding TimeLabel}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button Grid.Column="2"
+                                        Classes="secondary"
+                                        VerticalAlignment="Center"
+                                        Content="View"
+                                        Command="{Binding $parent[UserControl].((vm:NotificationsViewModel)DataContext).OpenItemCommand}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

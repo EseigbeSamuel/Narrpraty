@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:Narrpraty.Views"
+        mc:Ignorable="d"
+        Width="1200" Height="780"
+        MinWidth="380" MinHeight="520"
+        x:Class="Narrpraty.Views.MainWindow"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Narrpraty — Property Management">
+    <views:MainView />
+</Window>

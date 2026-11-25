@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels.Auth"
+             x:Class="Narrpraty.Views.Auth.LoginView"
+             x:DataType="vm:LoginViewModel"
+             Background="{DynamicResource AppBackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Hidden" Padding="20">
+        <Grid MinHeight="560">
+            <Border Classes="auth-container">
+                <StackPanel Spacing="18">
+                    <!-- Brand -->
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentBrush}">
+                            <PathIcon Width="22" Height="22" Foreground="#FFFFFF" Data="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="h1" Text="Narrpraty" />
+                            <TextBlock Classes="muted" FontSize="12" Text="Sign in to your portfolio" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Classes="card-subtle"
+                            Background="{DynamicResource SuccessSubtleBrush}"
+                            IsVisible="{Binding SuccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Foreground="{DynamicResource SuccessBrush}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding SuccessMessage}" />
+                    </Border>
+
+                    <Border Classes="card-subtle"
+                            Background="{DynamicResource DangerSubtleBrush}"
+                            IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Foreground="{DynamicResource DangerBrush}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding ErrorMessage}" />
+                    </Border>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="EMAIL ADDRESS" />
+                        <TextBox PlaceholderText="you@company.com" Text="{Binding Email}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="caption" Text="PASSWORD" VerticalAlignment="Center" />
+                            <Button Grid.Column="1"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="0"
+                                    Cursor="Hand"
+                                    Command="{Binding GoToForgotPasswordCommand}">
+                                <TextBlock FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           Text="Forgot Password?" />
+                            </Button>
+                        </Grid>
+                        <TextBox PasswordChar="•" PlaceholderText="Enter your password" Text="{Binding Password}" />
+                    </StackPanel>
+
+                    <Button Classes="primary"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="14,12"
+                            Content="Sign In"
+                            Command="{Binding SignInCommand}" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
+                        <TextBlock Classes="muted" FontSize="13" Text="New to Narrpraty?" VerticalAlignment="Center" />
+                        <Button Background="Transparent"
+                                BorderThickness="0"
+                                Padding="2"
+                                Cursor="Hand"
+                                Command="{Binding GoToSignUpCommand}">
+                            <TextBlock FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       Text="Create account" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

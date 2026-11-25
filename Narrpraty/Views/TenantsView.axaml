@@ -1,0 +1,199 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.TenantsView"
+             x:DataType="vm:TenantsViewModel">
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="h1" Text="Tenants &amp; Leases" />
+                <TextBlock Classes="muted" Text="Active leases, contact info, and renewals." TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Classes="primary"
+                    VerticalAlignment="Center"
+                    Content="+ Add"
+                    Command="{Binding ToggleAddTenantCommand}" />
+        </Grid>
+
+        <!-- Responsive Add Tenant Form -->
+        <Border Grid.Row="1" Classes="card" IsVisible="{Binding IsAddingTenant}">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="New Tenant &amp; Lease" />
+                <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
+                    <TextBox MinWidth="180" PlaceholderText="Full Name" Text="{Binding NewFullName}" />
+                    <TextBox MinWidth="200" PlaceholderText="Email Address" Text="{Binding NewEmail}" />
+                    <TextBox MinWidth="150" PlaceholderText="Phone Number" Text="{Binding NewPhone}" />
+                    <ComboBox MinWidth="220"
+                              ItemsSource="{Binding VacantUnits}"
+                              SelectedItem="{Binding SelectedVacantUnit}"
+                              PlaceholderText="Assign Vacant Unit">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:VacantUnitOption">
+                                <TextBlock Text="{Binding DisplayName}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Classes="secondary" Content="Cancel" Command="{Binding ToggleAddTenantCommand}" />
+                    <Button Classes="primary" Content="Save Tenant" Command="{Binding SaveNewTenantCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <!-- Wide Layout -->
+            <Grid ColumnDefinitions="320,*" ColumnSpacing="16" IsVisible="{Binding IsWideLayout}">
+                <Border Grid.Column="0" Classes="card" Padding="12">
+                    <DockPanel LastChildFill="True">
+                        <TextBox DockPanel.Dock="Top" Margin="0,0,0,10" PlaceholderText="Search tenants..." Text="{Binding SearchQuery}" />
+                        <ListBox ItemsSource="{Binding Tenants}" SelectedItem="{Binding SelectedTenant}" Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TenantListItem">
+                                    <Border Padding="8" CornerRadius="10">
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Classes="h3" Text="{Binding Model.FullName}" TextTrimming="CharacterEllipsis" />
+                                                <controls:StatusBadge Grid.Column="1" Text="{Binding StatusLabel}" Tone="{Binding StatusTone}" />
+                                            </Grid>
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Text="{Binding RentFormatted}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card" IsVisible="{Binding SelectedTenant, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <ScrollViewer>
+                        <StackPanel Spacing="16">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="h2" Text="{Binding SelectedTenant.Model.FullName}" />
+                                    <TextBlock Classes="muted" Text="{Binding SelectedTenant.Location}" />
+                                </StackPanel>
+                                <controls:StatusBadge Grid.Column="1" Text="{Binding SelectedTenant.StatusLabel}" Tone="{Binding SelectedTenant.StatusTone}" />
+                            </Grid>
+
+                            <UniformGrid Columns="2" ColumnSpacing="12" RowSpacing="12">
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="EMAIL" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTenant.Model.Email}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="PHONE" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTenant.Model.Phone}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="MONTHLY RENT" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTenant.RentFormatted}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="SECURITY DEPOSIT" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTenant.DepositFormatted}" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <Border Classes="card-subtle">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="caption" Text="LEASE TERM" />
+                                    <TextBlock Classes="h3" Text="{Binding SelectedTenant.LeasePeriod}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- Mobile Layout -->
+            <Grid IsVisible="{Binding !IsWideLayout}">
+                <DockPanel LastChildFill="True" IsVisible="{Binding ShowListPane}">
+                    <TextBox DockPanel.Dock="Top" Margin="0,0,0,10" PlaceholderText="Search tenants..." Text="{Binding SearchQuery}" />
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Tenants}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TenantListItem">
+                                    <Border Classes="card"
+                                            Margin="0,0,0,10"
+                                            Cursor="Hand"
+                                            Tapped="OnMobileTenantTapped">
+                                        <StackPanel Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <TextBlock Classes="h3" Text="{Binding Model.FullName}" TextWrapping="Wrap" />
+                                                <controls:StatusBadge Grid.Column="1" Text="{Binding StatusLabel}" Tone="{Binding StatusTone}" />
+                                            </Grid>
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Location}" TextWrapping="Wrap" />
+                                            <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Text="{Binding RentFormatted}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <ScrollViewer IsVisible="{Binding ShowDetailPane}">
+                    <StackPanel Spacing="12">
+                        <Button Classes="secondary" HorizontalAlignment="Left" Content="← Back to Tenants" Command="{Binding BackToListCommand}" />
+                        <Border Classes="card" IsVisible="{Binding SelectedTenant, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <StackPanel Spacing="14">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="h2" Text="{Binding SelectedTenant.Model.FullName}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="muted" Text="{Binding SelectedTenant.Location}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <controls:StatusBadge Grid.Column="1" Text="{Binding SelectedTenant.StatusLabel}" Tone="{Binding SelectedTenant.StatusTone}" />
+                                </Grid>
+
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="EMAIL" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTenant.Model.Email}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="PHONE" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTenant.Model.Phone}" />
+                                    </StackPanel>
+                                </Border>
+                                <UniformGrid Columns="2" ColumnSpacing="10">
+                                    <Border Classes="card-subtle">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Classes="caption" Text="RENT" />
+                                            <TextBlock Classes="h3" Text="{Binding SelectedTenant.RentFormatted}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Classes="card-subtle">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Classes="caption" Text="DEPOSIT" />
+                                            <TextBlock Classes="h3" Text="{Binding SelectedTenant.DepositFormatted}" />
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="LEASE TERM" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTenant.LeasePeriod}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

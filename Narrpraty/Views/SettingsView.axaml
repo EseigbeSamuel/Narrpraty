@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             x:Class="Narrpraty.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="20" MaxWidth="680" HorizontalAlignment="Left">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="h1" Text="Settings" />
+                <TextBlock Classes="muted" Text="Configure portfolio preferences, appearance, and local storage." />
+            </StackPanel>
+
+            <Border Classes="card">
+                <StackPanel Spacing="14">
+                    <TextBlock Classes="h2" Text="Portfolio &amp; Display" />
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="PORTFOLIO NAME" />
+                        <TextBox Text="{Binding PortfolioName}" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <TextBlock Classes="caption" Text="CURRENCY SYMBOL" />
+                            <ComboBox ItemsSource="{Binding CurrencyOptions}"
+                                      SelectedItem="{Binding CurrencySymbol}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Classes="caption" Text="THEME" />
+                            <ComboBox ItemsSource="{Binding Themes}"
+                                      SelectedItem="{Binding SelectedTheme}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0">
+                        <Button Classes="primary" Content="Save Preferences" Command="{Binding SaveSettingsCommand}" />
+                        <TextBlock Classes="muted"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding StatusMessage}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="h2" Text="Data &amp; Storage" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding PersistenceInfo}" />
+                    <Button Classes="secondary"
+                            HorizontalAlignment="Left"
+                            Content="Reset Demo Data"
+                            Command="{Binding ResetDemoDataCommand}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

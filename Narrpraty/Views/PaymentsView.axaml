@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.PaymentsView"
+             x:DataType="vm:PaymentsViewModel">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
+        <StackPanel Spacing="2">
+            <TextBlock Classes="h1" Text="Rent &amp; Financials" />
+            <TextBlock Classes="muted" Text="Monitor monthly rent collection and overdue balances." TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Summary Cards: 3-column on wide, stacked/compact on mobile -->
+        <UniformGrid Grid.Row="1" Columns="3" ColumnSpacing="10" IsVisible="{Binding IsWideLayout}">
+            <controls:KpiCard Title="COLLECTED" Value="{Binding CollectedTotal}" Subtitle="Settled" />
+            <controls:KpiCard Title="PENDING" Value="{Binding PendingTotal}" Subtitle="Awaiting" />
+            <controls:KpiCard Title="OVERDUE" Value="{Binding OverdueTotal}" Subtitle="Follow-up" />
+        </UniformGrid>
+
+        <UniformGrid Grid.Row="1" Columns="2" ColumnSpacing="10" RowSpacing="10" IsVisible="{Binding !IsWideLayout}">
+            <controls:KpiCard Title="COLLECTED" Value="{Binding CollectedTotal}" Subtitle="Settled" />
+            <controls:KpiCard Title="OVERDUE" Value="{Binding OverdueTotal}" Subtitle="Follow-up" />
+        </UniformGrid>
+
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="filter-chip" Classes.active="{Binding IsFilterAll}" Content="All" Command="{Binding SetFilterCommand}" CommandParameter="All" />
+                <Button Classes="filter-chip" Classes.active="{Binding IsFilterPaid}" Content="Paid" Command="{Binding SetFilterCommand}" CommandParameter="Paid" />
+                <Button Classes="filter-chip" Classes.active="{Binding IsFilterPending}" Content="Pending" Command="{Binding SetFilterCommand}" CommandParameter="Pending" />
+                <Button Classes="filter-chip" Classes.active="{Binding IsFilterOverdue}" Content="Overdue" Command="{Binding SetFilterCommand}" CommandParameter="Overdue" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="3" Classes="card">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Payments}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PaymentRowItem">
+                            <Border Classes="card-subtle" Margin="0,4">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Classes="h3" Text="{Binding TenantName}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding PropertyUnitLabel}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="16"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   Text="{Binding AmountFormatted}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <TextBlock Classes="muted"
+                                                   FontSize="11"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding DueDateFormatted, StringFormat='Due: {0}'}" />
+                                        <controls:StatusBadge Grid.Column="1"
+                                                              Text="{Binding Model.Status}"
+                                                              Tone="{Binding StatusTone}" />
+                                        <Button Grid.Column="2"
+                                                Classes="primary"
+                                                Padding="10,6"
+                                                IsVisible="{Binding CanMarkPaid}"
+                                                Content="Mark Paid"
+                                                Command="{Binding $parent[UserControl].((vm:PaymentsViewModel)DataContext).MarkAsPaidCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

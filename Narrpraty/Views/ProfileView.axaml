@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             x:Class="Narrpraty.Views.ProfileView"
+             x:DataType="vm:ProfileViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="18" MaxWidth="700" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="h1" Text="Profile" />
+                <TextBlock Classes="muted" Text="Account details, portfolio summary, and preferences." />
+            </StackPanel>
+
+            <!-- Profile Summary Card -->
+            <Border Classes="card">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                    <Border Width="56" Height="56" CornerRadius="16" Background="{DynamicResource AccentBrush}">
+                        <TextBlock Text="{Binding Initials}"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Classes="h2" Text="{Binding ManagerName}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" Text="{Binding ManagerRole}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" FontSize="12" Text="{Binding ManagerEmail}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Portfolio Snapshot -->
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="caption" Text="MANAGED PORTFOLIO" />
+                        <TextBlock Classes="h3" Text="{Binding PortfolioSummary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Classes="secondary"
+                            IsVisible="{Binding !ShowMergedSettings}"
+                            VerticalAlignment="Center"
+                            Content="Open Settings"
+                            Command="{Binding OpenSettingsCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- Merged Settings (visible on mobile when Settings is merged into Profile) -->
+            <StackPanel Spacing="16" IsVisible="{Binding ShowMergedSettings}">
+                <Border Classes="card">
+                    <StackPanel Spacing="14">
+                        <TextBlock Classes="h2" Text="Portfolio &amp; Display Settings" />
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="caption" Text="PORTFOLIO NAME" />
+                            <TextBox Text="{Binding Settings.PortfolioName}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="caption" Text="CURRENCY SYMBOL" />
+                            <ComboBox ItemsSource="{Binding Settings.CurrencyOptions}"
+                                      SelectedItem="{Binding Settings.CurrencySymbol}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="caption" Text="THEME" />
+                            <ComboBox ItemsSource="{Binding Settings.Themes}"
+                                      SelectedItem="{Binding Settings.SelectedTheme}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="6">
+                            <Button Classes="primary" Content="Save Preferences" Command="{Binding Settings.SaveSettingsCommand}" />
+                            <TextBlock Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Settings.StatusMessage}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="h2" Text="Data &amp; Storage" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Settings.PersistenceInfo}" />
+                        <Button Classes="secondary"
+                                HorizontalAlignment="Left"
+                                Content="Reset Demo Data"
+                                Command="{Binding Settings.ResetDemoDataCommand}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Sign Out -->
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Classes="h3" Text="Session" />
+                        <TextBlock Classes="muted" FontSize="12" Text="Sign out and return to the login screen." />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Classes="secondary"
+                            Content="Sign Out"
+                            Command="{Binding SignOutCommand}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

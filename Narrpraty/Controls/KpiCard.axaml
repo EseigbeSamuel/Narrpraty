@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Controls.KpiCard"
+             x:Name="Root">
+    <Border Classes="card" Padding="14">
+        <StackPanel Spacing="6">
+            <TextBlock Classes="caption"
+                       TextTrimming="CharacterEllipsis"
+                       Text="{Binding Title, ElementName=Root}" />
+            <TextBlock FontSize="22"
+                       FontWeight="Bold"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       Text="{Binding Value, ElementName=Root}" />
+            <TextBlock Classes="muted"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       Text="{Binding Subtitle, ElementName=Root}" />
+        </StackPanel>
+    </Border>
+</UserControl>

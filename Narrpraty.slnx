@@ -1,0 +1,11 @@
+﻿<Solution>
+  <Project Path="Narrpraty.Android/Narrpraty.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="Narrpraty.Browser/Narrpraty.Browser.csproj" />
+  <Project Path="Narrpraty.Desktop/Narrpraty.Desktop.csproj" />
+  <Project Path="Narrpraty.iOS/Narrpraty.iOS.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="Narrpraty/Narrpraty.csproj" />
+</Solution>

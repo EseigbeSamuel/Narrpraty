@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="18">
+            <!-- Header -->
+            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="10">
+                <StackPanel Spacing="4" MinWidth="220">
+                    <TextBlock Classes="h1" Text="{Binding PortfolioTitle}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" Text="Portfolio health, occupancy, rent collection, and urgent tasks." TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="secondary" Content="+ Property" Command="{Binding GoToPropertiesCommand}" />
+                    <Button Classes="primary" Content="Collect Rent" Command="{Binding GoToPaymentsCommand}" />
+                </StackPanel>
+            </WrapPanel>
+
+            <!-- KPI Cards: 4 columns on wide, 2x2 rounded-square grid on mobile -->
+            <UniformGrid Columns="4" ColumnSpacing="12" RowSpacing="12" IsVisible="{Binding IsWideLayout}">
+                <controls:KpiCard Title="PROPERTIES" Value="{Binding TotalPropertiesValue}" Subtitle="{Binding TotalPropertiesSub}" />
+                <controls:KpiCard Title="OCCUPANCY" Value="{Binding OccupancyRateValue}" Subtitle="{Binding OccupancyRateSub}" />
+                <controls:KpiCard Title="COLLECTED" Value="{Binding MonthlyRentValue}" Subtitle="{Binding MonthlyRentSub}" />
+                <controls:KpiCard Title="TICKETS" Value="{Binding OpenTicketsValue}" Subtitle="{Binding OpenTicketsSub}" />
+            </UniformGrid>
+
+            <UniformGrid Columns="2" ColumnSpacing="10" RowSpacing="10" IsVisible="{Binding !IsWideLayout}">
+                <controls:KpiCard Title="PROPERTIES" Value="{Binding TotalPropertiesValue}" Subtitle="{Binding TotalPropertiesSub}" />
+                <controls:KpiCard Title="OCCUPANCY" Value="{Binding OccupancyRateValue}" Subtitle="{Binding OccupancyRateSub}" />
+                <controls:KpiCard Title="COLLECTED" Value="{Binding MonthlyRentValue}" Subtitle="{Binding MonthlyRentSub}" />
+                <controls:KpiCard Title="TICKETS" Value="{Binding OpenTicketsValue}" Subtitle="{Binding OpenTicketsSub}" />
+            </UniformGrid>
+
+            <!-- Wide Two-Column Panels -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16" IsVisible="{Binding IsWideLayout}">
+                <Border Grid.Column="0" Classes="card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="Needs Attention" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Maintenance" Command="{Binding GoToMaintenanceCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding AttentionItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DashboardAlertItem">
+                                    <Border Classes="card-subtle" Margin="0,4">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Classes="h3" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="muted" FontSize="12" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <controls:StatusBadge Grid.Column="1" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="Upcoming Expirations" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Tenants" Command="{Binding GoToTenantsCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding UpcomingExpirations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DashboardAlertItem">
+                                    <Border Classes="card-subtle" Margin="0,4">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Classes="h3" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="muted" FontSize="12" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <controls:StatusBadge Grid.Column="1" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Mobile Stacked Panels -->
+            <StackPanel Spacing="14" IsVisible="{Binding !IsWideLayout}">
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="Needs Attention" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Repairs" Command="{Binding GoToMaintenanceCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding AttentionItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DashboardAlertItem">
+                                    <Border Classes="card-subtle" Margin="0,4">
+                                        <StackPanel Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" />
+                                                <controls:StatusBadge Grid.Column="1" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
+                                            </Grid>
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Subtitle}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="h2" Text="Upcoming Expirations" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Tenants" Command="{Binding GoToTenantsCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding UpcomingExpirations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DashboardAlertItem">
+                                    <Border Classes="card-subtle" Margin="0,4">
+                                        <StackPanel Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" />
+                                                <controls:StatusBadge Grid.Column="1" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
+                                            </Grid>
+                                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Subtitle}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

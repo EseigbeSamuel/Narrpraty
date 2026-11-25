@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             xmlns:views="using:Narrpraty.Views"
+             x:Class="Narrpraty.Views.PortfolioMergedView"
+             x:DataType="vm:PortfolioMergedViewModel">
+    <Grid RowDefinitions="Auto,*" RowSpacing="14">
+        <!-- Segmented Switcher for Properties & Tenants (Mobile Merged Screen) -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource CardSubtleBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="4">
+            <UniformGrid Columns="2" ColumnSpacing="4">
+                <Button Classes="segment-tab"
+                        Classes.active="{Binding IsPropertiesTab}"
+                        Content="Properties"
+                        Command="{Binding ShowPropertiesCommand}" />
+                <Button Classes="segment-tab"
+                        Classes.active="{Binding IsTenantsTab}"
+                        Content="Tenants"
+                        Command="{Binding ShowTenantsCommand}" />
+            </UniformGrid>
+        </Border>
+
+        <!-- Active Sub-View -->
+        <Grid Grid.Row="1">
+            <views:PropertiesView DataContext="{Binding Properties}"
+                                  IsVisible="{Binding $parent[UserControl].((vm:PortfolioMergedViewModel)DataContext).IsPropertiesTab}" />
+            <views:TenantsView DataContext="{Binding Tenants}"
+                               IsVisible="{Binding $parent[UserControl].((vm:PortfolioMergedViewModel)DataContext).IsTenantsTab}" />
+        </Grid>
+    </Grid>
+</UserControl>

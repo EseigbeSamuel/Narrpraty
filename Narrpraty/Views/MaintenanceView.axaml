@@ -1,0 +1,200 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels"
+             xmlns:models="using:Narrpraty.Models"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.MaintenanceView"
+             x:DataType="vm:MaintenanceViewModel">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="h1" Text="Maintenance" />
+                <TextBlock Classes="muted" Text="Log, prioritize, and resolve repair tickets." TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Classes="primary"
+                    VerticalAlignment="Center"
+                    Content="+ New"
+                    Command="{Binding ToggleAddTicketCommand}" />
+        </Grid>
+
+        <!-- Responsive New Ticket Form -->
+        <Border Grid.Row="1" Classes="card" IsVisible="{Binding IsAddingTicket}">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="Create Maintenance Ticket" />
+                <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
+                    <TextBox MinWidth="200" PlaceholderText="Issue Title" Text="{Binding NewTitle}" />
+                    <ComboBox MinWidth="180" ItemsSource="{Binding AvailableProperties}" SelectedItem="{Binding SelectedPropertyForTicket}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:Property">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ComboBox MinWidth="130" ItemsSource="{Binding Categories}" SelectedItem="{Binding NewCategory}" />
+                    <ComboBox MinWidth="120" ItemsSource="{Binding Priorities}" SelectedItem="{Binding NewPriority}" />
+                    <TextBox MinWidth="120" PlaceholderText="Est. Cost" Text="{Binding NewEstimatedCost}" />
+                </WrapPanel>
+                <TextBox PlaceholderText="Description of the issue..." Text="{Binding NewDescription}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Classes="secondary" Content="Cancel" Command="{Binding ToggleAddTicketCommand}" />
+                    <Button Classes="primary" Content="Create Ticket" Command="{Binding SaveNewTicketCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Filter Chips -->
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="filter-chip" Classes.active="{Binding IsFilterAll}" Content="All" Command="{Binding SetFilterCommand}" CommandParameter="All" />
+                <Button Classes="filter-chip" Classes.active="{Binding IsFilterOpen}" Content="Open" Command="{Binding SetFilterCommand}" CommandParameter="Open" />
+                <Button Classes="filter-chip" Classes.active="{Binding IsFilterInProgress}" Content="In Progress" Command="{Binding SetFilterCommand}" CommandParameter="InProgress" />
+                <Button Classes="filter-chip" Classes.active="{Binding IsFilterResolved}" Content="Resolved" Command="{Binding SetFilterCommand}" CommandParameter="Resolved" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Responsive Master-Detail -->
+        <Grid Grid.Row="3">
+            <!-- Wide Layout -->
+            <Grid ColumnDefinitions="340,*" ColumnSpacing="16" IsVisible="{Binding IsWideLayout}">
+                <Border Grid.Column="0" Classes="card" Padding="12">
+                    <ListBox ItemsSource="{Binding Tickets}" SelectedItem="{Binding SelectedTicket}" Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TicketListItem">
+                                <Border Padding="8" CornerRadius="10">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="h3" Text="{Binding Model.Title}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="muted" FontSize="12" Text="{Binding Location}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <controls:StatusBadge Text="{Binding StatusLabel}" Tone="{Binding StatusTone}" />
+                                            <controls:StatusBadge Text="{Binding Model.Priority}" Tone="{Binding PriorityTone}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card" IsVisible="{Binding SelectedTicket, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <ScrollViewer>
+                        <StackPanel Spacing="16">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="h2" Text="{Binding SelectedTicket.Model.Title}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="muted" Text="{Binding SelectedTicket.Location}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                                    <Button Classes="secondary" Content="Start Work" IsVisible="{Binding SelectedTicket.CanStart}" Command="{Binding StartWorkCommand}" />
+                                    <Button Classes="primary" Content="Mark Resolved" IsVisible="{Binding SelectedTicket.CanResolve}" Command="{Binding ResolveTicketCommand}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:StatusBadge Text="{Binding SelectedTicket.StatusLabel}" Tone="{Binding SelectedTicket.StatusTone}" />
+                                <controls:StatusBadge Text="{Binding SelectedTicket.Model.Priority}" Tone="{Binding SelectedTicket.PriorityTone}" />
+                            </StackPanel>
+
+                            <Border Classes="card-subtle">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="caption" Text="DESCRIPTION" />
+                                    <TextBlock Text="{Binding SelectedTicket.Model.Description}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <UniformGrid Columns="3" ColumnSpacing="12">
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="CATEGORY" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTicket.Model.Category}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="ESTIMATED COST" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTicket.CostFormatted}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="caption" Text="CREATED" />
+                                        <TextBlock Classes="h3" Text="{Binding SelectedTicket.CreatedFormatted}" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- Mobile Layout -->
+            <Grid IsVisible="{Binding !IsWideLayout}">
+                <ScrollViewer IsVisible="{Binding ShowListPane}">
+                    <ItemsControl ItemsSource="{Binding Tickets}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TicketListItem">
+                                <Border Classes="card"
+                                        Margin="0,0,0,10"
+                                        Cursor="Hand"
+                                        Tapped="OnMobileTicketTapped">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Classes="h3" Text="{Binding Model.Title}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="muted" FontSize="12" Text="{Binding Location}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <controls:StatusBadge Text="{Binding StatusLabel}" Tone="{Binding StatusTone}" />
+                                            <controls:StatusBadge Text="{Binding Model.Priority}" Tone="{Binding PriorityTone}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <ScrollViewer IsVisible="{Binding ShowDetailPane}">
+                    <StackPanel Spacing="12">
+                        <Button Classes="secondary" HorizontalAlignment="Left" Content="← Back to Tickets" Command="{Binding BackToListCommand}" />
+                        <Border Classes="card" IsVisible="{Binding SelectedTicket, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <StackPanel Spacing="14">
+                                <TextBlock Classes="h2" Text="{Binding SelectedTicket.Model.Title}" TextWrapping="Wrap" />
+                                <TextBlock Classes="muted" Text="{Binding SelectedTicket.Location}" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <controls:StatusBadge Text="{Binding SelectedTicket.StatusLabel}" Tone="{Binding SelectedTicket.StatusTone}" />
+                                    <controls:StatusBadge Text="{Binding SelectedTicket.Model.Priority}" Tone="{Binding SelectedTicket.PriorityTone}" />
+                                </StackPanel>
+
+                                <Border Classes="card-subtle">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Classes="caption" Text="DESCRIPTION" />
+                                        <TextBlock Text="{Binding SelectedTicket.Model.Description}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                                <UniformGrid Columns="2" ColumnSpacing="10">
+                                    <Border Classes="card-subtle">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Classes="caption" Text="CATEGORY" />
+                                            <TextBlock Classes="h3" Text="{Binding SelectedTicket.Model.Category}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Classes="card-subtle">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Classes="caption" Text="EST. COST" />
+                                            <TextBlock Classes="h3" Text="{Binding SelectedTicket.CostFormatted}" />
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="secondary" Content="Start Work" IsVisible="{Binding SelectedTicket.CanStart}" Command="{Binding StartWorkCommand}" />
+                                    <Button Classes="primary" Content="Mark Resolved" IsVisible="{Binding SelectedTicket.CanResolve}" Command="{Binding ResolveTicketCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
