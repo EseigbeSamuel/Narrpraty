@@ -19,6 +19,24 @@
                         </StackPanel>
                     </StackPanel>
 
+                    <!-- Role Switcher -->
+                    <Border Background="{DynamicResource CardSubtleBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="4">
+                        <UniformGrid Columns="2" ColumnSpacing="4">
+                            <Button Classes="segment-tab"
+                                    Classes.active="{Binding IsLandlord}"
+                                    Content="Landlord"
+                                    Command="{Binding SelectLandlordCommand}" />
+                            <Button Classes="segment-tab"
+                                    Classes.active="{Binding IsTenant}"
+                                    Content="Tenant"
+                                    Command="{Binding SelectTenantCommand}" />
+                        </UniformGrid>
+                    </Border>
+
                     <Border Classes="card-subtle"
                             Background="{DynamicResource SuccessSubtleBrush}"
                             IsVisible="{Binding SuccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -27,6 +45,24 @@
                                    FontWeight="SemiBold"
                                    TextWrapping="Wrap"
                                    Text="{Binding SuccessMessage}" />
+                    </Border>
+
+                    <!-- Role Switcher -->
+                    <Border Background="{DynamicResource CardSubtleBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="4">
+                        <UniformGrid Columns="2" ColumnSpacing="4">
+                            <Button Classes="segment-tab"
+                                    Classes.active="{Binding IsLandlord}"
+                                    Content="Landlord"
+                                    Command="{Binding SelectLandlordCommand}" />
+                            <Button Classes="segment-tab"
+                                    Classes.active="{Binding IsTenant}"
+                                    Content="Tenant"
+                                    Command="{Binding SelectTenantCommand}" />
+                        </UniformGrid>
                     </Border>
 
                     <Border Classes="card-subtle"

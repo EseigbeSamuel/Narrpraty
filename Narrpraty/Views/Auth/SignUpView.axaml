@@ -10,8 +10,25 @@
                 <StackPanel Spacing="16">
                     <StackPanel Spacing="4">
                         <TextBlock Classes="h1" Text="Create Account" />
-                        <TextBlock Classes="muted" Text="Set up your Narrpraty property workspace." TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" Text="Set up your Narrpraty workspace." TextWrapping="Wrap" />
                     </StackPanel>
+
+                    <Border Background="{DynamicResource CardSubtleBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="4">
+                        <UniformGrid Columns="2" ColumnSpacing="4">
+                            <Button Classes="segment-tab"
+                                    Classes.active="{Binding IsLandlord}"
+                                    Content="Landlord"
+                                    Command="{Binding SelectLandlordCommand}" />
+                            <Button Classes="segment-tab"
+                                    Classes.active="{Binding IsTenant}"
+                                    Content="Tenant"
+                                    Command="{Binding SelectTenantCommand}" />
+                        </UniformGrid>
+                    </Border>
 
                     <Border Classes="card-subtle"
                             Background="{DynamicResource DangerSubtleBrush}"
@@ -33,7 +50,7 @@
                         <TextBox PlaceholderText="alex@company.com" Text="{Binding Email}" />
                     </StackPanel>
 
-                    <StackPanel Spacing="6">
+                    <StackPanel Spacing="6" IsVisible="{Binding IsLandlord}">
                         <TextBlock Classes="caption" Text="PORTFOLIO / COMPANY NAME" />
                         <TextBox PlaceholderText="Oakwood Holdings" Text="{Binding PortfolioName}" />
                     </StackPanel>

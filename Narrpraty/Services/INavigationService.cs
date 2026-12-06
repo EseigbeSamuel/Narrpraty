@@ -10,7 +10,11 @@ public enum AppSection
     Maintenance,
     Settings,
     Notifications,
-    Profile
+    Profile,
+    TenantHome,
+    TenantLease,
+    TenantPayments,
+    TenantMaintenance
 }
 
 public interface INavigationService

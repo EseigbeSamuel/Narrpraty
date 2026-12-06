@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels.Tenant"
+             xmlns:rootvm="using:Narrpraty.ViewModels"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.Tenant.TenantPaymentsView"
+             x:DataType="vm:TenantPaymentsViewModel">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
+        <StackPanel Spacing="2">
+            <TextBlock Classes="h1" Text="Rent Payments" />
+            <TextBlock Classes="muted" Text="View your balance, pay rent, and review payment history." TextWrapping="Wrap" />
+        </StackPanel>
+
+        <UniformGrid Grid.Row="1" Columns="2" ColumnSpacing="10">
+            <controls:KpiCard Title="BALANCE DUE" Value="{Binding AmountDueFormatted}" Subtitle="Current period" />
+            <controls:KpiCard Title="TOTAL PAID" Value="{Binding PaidTotalFormatted}" Subtitle="Settled" />
+        </UniformGrid>
+
+        <!-- Quick Pay Card -->
+        <Border Grid.Row="2" Classes="card" IsVisible="{Binding HasBalanceDue}">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="h3" Text="Pay Current Balance" />
+                <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
+                    <ComboBox MinWidth="190"
+                              ItemsSource="{Binding PaymentMethods}"
+                              SelectedItem="{Binding SelectedPaymentMethod}" />
+                    <Button Classes="primary"
+                            Content="{Binding AmountDueFormatted, StringFormat='Pay {0} Now'}"
+                            Command="{Binding PayAllDueCommand}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Payment History -->
+        <Border Grid.Row="3" Classes="card">
+            <DockPanel LastChildFill="True">
+                <Border DockPanel.Dock="Top"
+                        Classes="card-subtle"
+                        Margin="0,0,0,10"
+                        Background="{DynamicResource SuccessSubtleBrush}"
+                        IsVisible="{Binding ConfirmationMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Foreground="{DynamicResource SuccessBrush}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               Text="{Binding ConfirmationMessage}" />
+                </Border>
+
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Payments}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="rootvm:PaymentRowItem">
+                                <Border Classes="card-subtle" Margin="0,4">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Classes="h3" Text="{Binding TenantName}" TextWrapping="Wrap" />
+                                                <TextBlock Classes="muted" FontSize="12" Text="{Binding PropertyUnitLabel}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1"
+                                                       VerticalAlignment="Center"
+                                                       FontSize="16"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       Text="{Binding AmountFormatted}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                            <TextBlock Classes="muted"
+                                                       FontSize="11"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding DueDateFormatted, StringFormat='Due: {0}'}" />
+                                            <controls:StatusBadge Grid.Column="1"
+                                                                  Text="{Binding Model.Status}"
+                                                                  Tone="{Binding StatusTone}" />
+                                            <Button Grid.Column="2"
+                                                    Classes="primary"
+                                                    Padding="10,6"
+                                                    IsVisible="{Binding CanMarkPaid}"
+                                                    Content="Pay"
+                                                    Command="{Binding $parent[UserControl].((vm:TenantPaymentsViewModel)DataContext).PayNowCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

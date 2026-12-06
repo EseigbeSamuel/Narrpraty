@@ -1,13 +1,17 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Narrpraty.Models;
 
 namespace Narrpraty.ViewModels.Auth;
 
 public partial class SignUpViewModel : ViewModelBase
 {
-    private readonly Action<string, string, string> _onSignUpSubmitted;
+    private readonly Action<string, string, string, UserRole> _onSignUpSubmitted;
     private readonly Action _onGoToLogin;
+
+    [ObservableProperty]
+    public partial UserRole SelectedRole { get; set; } = UserRole.Landlord;
 
     [ObservableProperty]
     public partial string FullName { get; set; } = string.Empty;
@@ -27,13 +31,28 @@ public partial class SignUpViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ErrorMessage { get; set; } = string.Empty;
 
+    public bool IsLandlord => SelectedRole == UserRole.Landlord;
+    public bool IsTenant => SelectedRole == UserRole.Tenant;
+
     public SignUpViewModel(
-        Action<string, string, string> onSignUpSubmitted,
+        Action<string, string, string, UserRole> onSignUpSubmitted,
         Action onGoToLogin)
     {
         _onSignUpSubmitted = onSignUpSubmitted;
         _onGoToLogin = onGoToLogin;
     }
+
+    partial void OnSelectedRoleChanged(UserRole value)
+    {
+        OnPropertyChanged(nameof(IsLandlord));
+        OnPropertyChanged(nameof(IsTenant));
+    }
+
+    [RelayCommand]
+    private void SelectLandlord() => SelectedRole = UserRole.Landlord;
+
+    [RelayCommand]
+    private void SelectTenant() => SelectedRole = UserRole.Tenant;
 
     [RelayCommand]
     private void CreateAccount()
@@ -55,7 +74,8 @@ public partial class SignUpViewModel : ViewModelBase
         _onSignUpSubmitted(
             FullName.Trim(),
             Email.Trim(),
-            string.IsNullOrWhiteSpace(PortfolioName) ? "My Portfolio" : PortfolioName.Trim());
+            string.IsNullOrWhiteSpace(PortfolioName) ? "My Portfolio" : PortfolioName.Trim(),
+            SelectedRole);
     }
 
     [RelayCommand]

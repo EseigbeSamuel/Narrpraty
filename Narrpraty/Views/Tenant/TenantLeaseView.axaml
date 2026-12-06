@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels.Tenant"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.Tenant.TenantLeaseView"
+             x:DataType="vm:TenantLeaseViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="h1" Text="My Lease &amp; Home" />
+                <TextBlock Classes="muted" Text="Your unit details, lease terms, and property manager contact." TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Border Classes="card">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="h2" Text="{Binding PropertyName}" TextWrapping="Wrap" />
+                            <TextBlock Classes="muted" Text="{Binding PropertyAddress}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <controls:StatusBadge Grid.Column="1"
+                                              VerticalAlignment="Top"
+                                              Text="{Binding LeaseStatusLabel}"
+                                              Tone="{Binding LeaseStatusTone}" />
+                    </Grid>
+
+                    <UniformGrid Columns="2" ColumnSpacing="10" RowSpacing="10">
+                        <Border Classes="card-subtle">
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="caption" Text="UNIT" />
+                                <TextBlock Classes="h3" Text="{Binding UnitNumber}" />
+                                <TextBlock Classes="muted" FontSize="11" Text="{Binding UnitSpecs}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="card-subtle">
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="caption" Text="MONTHLY RENT" />
+                                <TextBlock Classes="h3" Text="{Binding MonthlyRent}" />
+                                <TextBlock Classes="muted" FontSize="11" Text="{Binding SecurityDeposit, StringFormat='Deposit: {0}'}" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Classes="card-subtle">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="caption" Text="LEASE TERM" />
+                            <TextBlock Classes="h3" Text="{Binding LeaseTerm}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="h2" Text="Property Manager" />
+                    <Border Classes="card-subtle">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="h3" Text="{Binding ManagerName}" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding PortfolioName}" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding ManagerEmail}" TextWrapping="Wrap" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding ManagerPhone}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -50,3 +50,9 @@ public enum ThemePreference
     Light,
     Dark
 }
+
+public enum UserRole
+{
+    Landlord,
+    Tenant
+}

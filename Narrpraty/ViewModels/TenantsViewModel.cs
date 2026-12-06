@@ -6,11 +6,12 @@ using CommunityToolkit.Mvvm.Input;
 using Narrpraty.Controls;
 using Narrpraty.Models;
 using Narrpraty.Services;
+using TenantModel = Narrpraty.Models.Tenant;
 
 namespace Narrpraty.ViewModels;
 
 public sealed record TenantListItem(
-    Tenant Model,
+    TenantModel Model,
     string PropertyName,
     string UnitNumber,
     string CurrencySymbol)
@@ -154,7 +155,7 @@ public partial class TenantsViewModel : ViewModelBase
             return;
 
         var unit = SelectedVacantUnit?.Unit;
-        var tenant = new Tenant
+        var tenant = new TenantModel
         {
             FullName = NewFullName.Trim(),
             Email = NewEmail.Trim(),

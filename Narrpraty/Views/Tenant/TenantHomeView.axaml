@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Narrpraty.ViewModels.Tenant"
+             xmlns:rootvm="using:Narrpraty.ViewModels"
+             xmlns:controls="using:Narrpraty.Controls"
+             x:Class="Narrpraty.Views.Tenant.TenantHomeView"
+             x:DataType="vm:TenantHomeViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="18">
+            <!-- Greeting & Residence Banner -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="h1" Text="{Binding Greeting}" TextWrapping="Wrap" />
+                            <TextBlock Classes="h3" Text="{Binding ResidenceTitle}" TextWrapping="Wrap" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding ResidenceAddress}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <controls:StatusBadge Grid.Column="1"
+                                              VerticalAlignment="Top"
+                                              Text="{Binding LeaseStatusText}"
+                                              Tone="{Binding LeaseStatusTone}" />
+                    </Grid>
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                        <Button Classes="primary" Content="Pay Rent" Command="{Binding GoToPayRentCommand}" />
+                        <Button Classes="secondary" Content="Request Repair" Command="{Binding GoToRequestRepairCommand}" />
+                        <Button Classes="secondary" Content="View Lease" Command="{Binding GoToLeaseCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- KPI Cards -->
+            <UniformGrid Columns="4" ColumnSpacing="12" RowSpacing="12" IsVisible="{Binding IsWideLayout}">
+                <controls:KpiCard Title="MONTHLY RENT" Value="{Binding MonthlyRentValue}" Subtitle="{Binding MonthlyRentSub}" />
+                <controls:KpiCard Title="BALANCE DUE" Value="{Binding BalanceDueValue}" Subtitle="{Binding BalanceDueSub}" />
+                <controls:KpiCard Title="OPEN REPAIRS" Value="{Binding OpenRequestsValue}" Subtitle="{Binding OpenRequestsSub}" />
+                <controls:KpiCard Title="LEASE LEFT" Value="{Binding LeaseRemainingValue}" Subtitle="{Binding LeaseRemainingSub}" />
+            </UniformGrid>
+
+            <UniformGrid Columns="2" ColumnSpacing="10" RowSpacing="10" IsVisible="{Binding !IsWideLayout}">
+                <controls:KpiCard Title="MONTHLY RENT" Value="{Binding MonthlyRentValue}" Subtitle="{Binding MonthlyRentSub}" />
+                <controls:KpiCard Title="BALANCE DUE" Value="{Binding BalanceDueValue}" Subtitle="{Binding BalanceDueSub}" />
+                <controls:KpiCard Title="OPEN REPAIRS" Value="{Binding OpenRequestsValue}" Subtitle="{Binding OpenRequestsSub}" />
+                <controls:KpiCard Title="LEASE LEFT" Value="{Binding LeaseRemainingValue}" Subtitle="{Binding LeaseRemainingSub}" />
+            </UniformGrid>
+
+            <!-- Recent Updates -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="h2" Text="Updates &amp; Reminders" />
+                    <ItemsControl ItemsSource="{Binding RecentUpdates}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="rootvm:DashboardAlertItem">
+                                <Border Classes="card-subtle" Margin="0,4">
+                                    <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <controls:StatusBadge Grid.Column="1" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
+                                        </Grid>
+                                        <TextBlock Classes="muted" FontSize="12" Text="{Binding Subtitle}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

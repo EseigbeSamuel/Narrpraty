@@ -2,8 +2,10 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Narrpraty.ViewModels;
 using Narrpraty.ViewModels.Auth;
+using Narrpraty.ViewModels.Tenant;
 using Narrpraty.Views;
 using Narrpraty.Views.Auth;
+using Narrpraty.Views.Tenant;
 
 namespace Narrpraty;
 
@@ -27,6 +29,10 @@ public sealed class ViewLocator : IDataTemplate
             PortfolioMergedViewModel => new PortfolioMergedView(),
             PaymentsViewModel => new PaymentsView(),
             MaintenanceViewModel => new MaintenanceView(),
+            TenantHomeViewModel => new TenantHomeView(),
+            TenantLeaseViewModel => new TenantLeaseView(),
+            TenantPaymentsViewModel => new TenantPaymentsView(),
+            TenantMaintenanceViewModel => new TenantMaintenanceView(),
             SettingsViewModel => new SettingsView(),
             NotificationsViewModel => new NotificationsView(),
             ProfileViewModel => new ProfileView(),

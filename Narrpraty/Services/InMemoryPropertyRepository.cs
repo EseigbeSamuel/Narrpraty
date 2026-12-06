@@ -179,7 +179,7 @@ public sealed class InMemoryPropertyRepository : IPropertyRepository
         var t2 = new Tenant
         {
             FullName = "Marcus Vance",
-            Email = "m.vance@email.com",
+            Email = "tenant@narrparty.com",
             Phone = "(512) 555-0198",
             PropertyId = prop1.Id,
             UnitId = u102.Id,
